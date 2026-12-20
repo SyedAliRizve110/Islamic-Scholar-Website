@@ -49,6 +49,11 @@
       `;
     }).join('');
 
+    const mobileOptionsHtml = NAV_ITEMS.map(item => {
+      const isSelected = item.match.includes(currentPage) ? ' selected' : '';
+      return `<option value="${item.href}"${isSelected}>${item.label}</option>`;
+    }).join('');
+
     headerContainer.innerHTML = `
       <a href="#main-content" class="skip-link">Skip to main content</a>
       <header class="site-header">
@@ -60,23 +65,27 @@
             </a>
 
             <div class="nav-wrapper">
-              <button type="button" 
-                      class="nav-toggle" 
-                      id="nav-toggle-btn"
-                      aria-controls="primary-nav" 
-                      aria-expanded="false" 
-                      aria-label="Toggle navigation menu">
-                <span class="nav-toggle-bar"></span>
-                <span class="nav-toggle-bar"></span>
-                <span class="nav-toggle-bar"></span>
-              </button>
-
               <nav id="primary-nav" class="site-nav" aria-label="Primary Navigation">
                 <ul class="nav-list">
                   ${navLinksHtml}
                 </ul>
               </nav>
+
+              <div class="nav-translate-item">
+                <button type="button" id="lang-toggle-btn" class="nav-lang-btn notranslate" aria-label="Switch language to Urdu">
+                  اردو
+                </button>
+                <div id="google_translate_element" class="notranslate" style="display:none;"></div>
+              </div>
             </div>
+          </div>
+        </div>
+
+        <div class="mobile-nav-bar">
+          <div class="container">
+            <select id="mobile-nav-select" class="mobile-nav-select" aria-label="Navigate pages">
+              ${mobileOptionsHtml}
+            </select>
           </div>
         </div>
       </header>
@@ -86,54 +95,17 @@
   }
 
   /**
-   * Bind mobile menu interaction events
+   * Bind mobile dropdown navigation events
    */
   function bindNavEvents() {
-    const toggleBtn = document.getElementById('nav-toggle-btn');
-    const nav = document.getElementById('primary-nav');
-    if (!toggleBtn || !nav) return;
-
-    function openNav() {
-      nav.classList.add('is-open');
-      toggleBtn.setAttribute('aria-expanded', 'true');
+    const mobileSelect = document.getElementById('mobile-nav-select');
+    if (mobileSelect) {
+      mobileSelect.addEventListener('change', function () {
+        if (this.value) {
+          window.location.href = this.value;
+        }
+      });
     }
-
-    function closeNav() {
-      nav.classList.remove('is-open');
-      toggleBtn.setAttribute('aria-expanded', 'false');
-    }
-
-    toggleBtn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      const isOpen = nav.classList.contains('is-open');
-      if (isOpen) {
-        closeNav();
-      } else {
-        openNav();
-      }
-    });
-
-    // Close on navigation link click (useful for on-page anchor navigation)
-    nav.addEventListener('click', function (e) {
-      if (e.target.tagName === 'A') {
-        closeNav();
-      }
-    });
-
-    // Close when clicking outside
-    document.addEventListener('click', function (e) {
-      if (nav.classList.contains('is-open') && !nav.contains(e.target) && !toggleBtn.contains(e.target)) {
-        closeNav();
-      }
-    });
-
-    // Close on Escape key press
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && nav.classList.contains('is-open')) {
-        closeNav();
-        toggleBtn.focus();
-      }
-    });
   }
 
   /**
@@ -187,6 +159,12 @@
             </div>
           </div>
 
+          <div class="footer-lang-bar notranslate" aria-label="Language selection">
+            <button type="button" class="footer-lang-link" data-lang="en">English</button>
+            <span class="footer-lang-sep" aria-hidden="true">|</span>
+            <button type="button" class="footer-lang-link" data-lang="ur">اردو</button>
+          </div>
+
           <div class="footer-bottom">
             <div>
               &copy; ${currentYear} Ayatullah Syed Sibtain Abbas Rizvi. All rights reserved.
@@ -200,15 +178,107 @@
     `;
   }
 
+  /**
+   * Load Google Translate Widget (English <-> Urdu Toggle Button)
+   */
+  function getCurrentLang() {
+    const match = document.cookie.match(/(?:^|;\s*)googtrans=\/en\/([a-z]{2})/);
+    return match ? match[1] : 'en';
+  }
+
+  function updateLangUI(lang) {
+    const toggleBtn = document.getElementById('lang-toggle-btn');
+    if (toggleBtn) {
+      if (lang === 'ur') {
+        toggleBtn.textContent = 'English';
+        toggleBtn.setAttribute('aria-label', 'Switch language to English');
+      } else {
+        toggleBtn.textContent = 'اردو';
+        toggleBtn.setAttribute('aria-label', 'Switch language to Urdu');
+      }
+    }
+
+    document.querySelectorAll('.footer-lang-link').forEach(link => {
+      const isCurrent = link.getAttribute('data-lang') === lang;
+      link.classList.toggle('is-active', isCurrent);
+      link.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+    });
+  }
+
+  function switchLanguage(targetLang) {
+    setGoogTransCookie(targetLang);
+    updateLangUI(targetLang);
+
+    const combo = document.querySelector('.goog-te-combo');
+    if (combo) {
+      combo.value = targetLang;
+      combo.dispatchEvent(new Event('change'));
+    } else {
+      window.location.reload();
+    }
+  }
+
+  function setGoogTransCookie(targetLang) {
+    const value = targetLang === 'ur' ? '/en/ur' : '/en/en';
+    document.cookie = `googtrans=${value}; path=/`;
+    if (window.location.hostname && window.location.hostname !== 'localhost') {
+      document.cookie = `googtrans=${value}; path=/; domain=.${window.location.hostname}`;
+    }
+  }
+
+  function initGoogleTranslate() {
+    const toggleBtn = document.getElementById('lang-toggle-btn');
+    updateLangUI(getCurrentLang());
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', function () {
+        const nextLang = getCurrentLang() === 'ur' ? 'en' : 'ur';
+        switchLanguage(nextLang);
+      });
+    }
+
+    document.querySelectorAll('.footer-lang-link').forEach(link => {
+      link.addEventListener('click', function () {
+        const targetLang = this.getAttribute('data-lang');
+        if (targetLang && targetLang !== getCurrentLang()) {
+          switchLanguage(targetLang);
+        }
+      });
+    });
+
+    if (document.getElementById('google-translate-script')) return;
+
+    window.googleTranslateElementInit = function () {
+      if (window.google && window.google.translate && window.google.translate.TranslateElement) {
+        new window.google.translate.TranslateElement(
+          {
+            pageLanguage: 'en',
+            includedLanguages: 'en,ur',
+            autoDisplay: false
+          },
+          'google_translate_element'
+        );
+      }
+    };
+
+    const script = document.createElement('script');
+    script.id = 'google-translate-script';
+    script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+    script.async = true;
+    document.body.appendChild(script);
+  }
+
   // Initialize once DOM is ready
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
       renderHeader();
       renderFooter();
+      initGoogleTranslate();
     });
   } else {
     renderHeader();
     renderFooter();
+    initGoogleTranslate();
   }
 })();
 

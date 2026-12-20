@@ -79,8 +79,9 @@
   /**
    * Render or update the Theater Stage player
    * @param {string} playlistId 
+   * @param {boolean} [autoplay=false]
    */
-  function renderTheater(playlistId) {
+  function renderTheater(playlistId, autoplay = false) {
     const theaterContainer = document.getElementById('theater-player-section');
     if (!theaterContainer) return;
 
@@ -91,19 +92,36 @@
       <span class="badge badge-topic">${window.QAUtils ? window.QAUtils.escapeHTML(t) : t}</span>
     `).join('');
 
-    const embedUrl = `https://www.youtube-nocookie.com/embed/videoseries?list=${playlist.id}&rel=0`;
+    const autoParam = autoplay ? '&autoplay=1' : '';
+    const embedUrl = playlist.firstVideoId
+      ? `https://www.youtube.com/embed/${playlist.firstVideoId}?list=${playlist.id}&rel=0${autoParam}`
+      : `https://www.youtube.com/embed/videoseries?list=${playlist.id}&rel=0${autoParam}`;
+    const thumbUrl = playlist.thumbnail || (playlist.firstVideoId ? `https://i.ytimg.com/vi/${playlist.firstVideoId}/hqdefault.jpg` : '');
 
-    theaterContainer.innerHTML = `
-      <div class="video-theater-card" id="theater-card">
-        <div class="video-player-container">
-          <iframe 
+    const playerInnerHtml = autoplay
+      ? `<iframe 
             id="main-youtube-iframe"
+            style="width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; display: block;"
             src="${embedUrl}" 
             title="${window.QAUtils ? window.QAUtils.escapeHTML(playlist.title) : playlist.title}"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
             referrerpolicy="strict-origin-when-cross-origin" 
             allowfullscreen>
-          </iframe>
+          </iframe>`
+      : `<button type="button" id="theater-play-btn" class="video-thumb-btn" style="position: relative; width: 100%; aspect-ratio: 16 / 9; display: block;" aria-label="Play ${window.QAUtils ? window.QAUtils.escapeHTML(playlist.title) : playlist.title}">
+            <img src="${thumbUrl}" alt="${window.QAUtils ? window.QAUtils.escapeHTML(playlist.title) : playlist.title}" class="video-thumb-img">
+            <span class="video-play-overlay" aria-hidden="true">
+              <svg viewBox="0 0 68 48" width="68" height="48">
+                <path d="M66.52,7.74c-0.78-2.93-2.49-5.41-5.42-6.19C55.79,.13,34,0,34,0S12.21,.13,6.9,1.55 C3.97,2.33,2.27,4.81,1.48,7.74C0.06,13.05,0,24,0,24s0.06,10.95,1.48,16.26c0.78,2.93,2.49,5.41,5.42,6.19 C12.21,47.87,34,48,34,48s21.79-0.13,27.1-1.55c2.93-0.78,4.64-3.26,5.42-6.19C67.94,34.95,68,24,68,24S67.94,13.05,66.52,7.74z" fill="#FF0000" fill-opacity="0.9"></path>
+                <path d="M 45,24 27,14 27,34" fill="#fff"></path>
+              </svg>
+            </span>
+          </button>`;
+
+    theaterContainer.innerHTML = `
+      <div class="video-theater-card" id="theater-card">
+        <div class="video-player-container notranslate">
+          ${playerInnerHtml}
         </div>
         <div class="video-theater-meta">
           <div class="video-theater-header">
@@ -141,6 +159,14 @@
       </div>
     `;
 
+    // Bind theater thumbnail play click
+    const theaterPlayBtn = document.getElementById('theater-play-btn');
+    if (theaterPlayBtn) {
+      theaterPlayBtn.addEventListener('click', function () {
+        renderTheater(playlist.id, true);
+      });
+    }
+
     // Bind copy button
     const copyBtn = document.getElementById('copy-theater-link');
     if (copyBtn && window.QAUtils) {
@@ -171,7 +197,7 @@
 
     const html = visiblePlaylists.map(p => {
       const isCurrentlyActive = p.id === currentActiveId;
-      const embedUrl = `https://www.youtube-nocookie.com/embed/videoseries?list=${p.id}&rel=0`;
+      const thumbUrl = p.thumbnail || (p.firstVideoId ? `https://i.ytimg.com/vi/${p.firstVideoId}/hqdefault.jpg` : '');
 
       const highlightsList = (p.highlights || []).map(h => `
         <li>${window.QAUtils ? window.QAUtils.escapeHTML(h) : h}</li>
@@ -180,14 +206,15 @@
       return `
         <article class="video-card ${isCurrentlyActive ? 'is-active-card' : ''}" data-id="${p.id}" id="card-${p.id}">
           <div class="video-card-player-frame">
-            <iframe 
-              src="${embedUrl}" 
-              title="${window.QAUtils ? window.QAUtils.escapeHTML(p.title) : p.title}" 
-              loading="lazy"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-              referrerpolicy="strict-origin-when-cross-origin" 
-              allowfullscreen>
-            </iframe>
+            <button type="button" class="video-thumb-btn select-theater-btn" data-id="${p.id}" aria-label="Play ${window.QAUtils ? window.QAUtils.escapeHTML(p.title) : p.title}">
+              <img src="${thumbUrl}" alt="${window.QAUtils ? window.QAUtils.escapeHTML(p.title) : p.title}" class="video-thumb-img" loading="lazy">
+              <span class="video-play-overlay" aria-hidden="true">
+                <svg viewBox="0 0 68 48" width="56" height="40">
+                  <path d="M66.52,7.74c-0.78-2.93-2.49-5.41-5.42-6.19C55.79,.13,34,0,34,0S12.21,.13,6.9,1.55 C3.97,2.33,2.27,4.81,1.48,7.74C0.06,13.05,0,24,0,24s0.06,10.95,1.48,16.26c0.78,2.93,2.49,5.41,5.42,6.19 C12.21,47.87,34,48,34,48s21.79-0.13,27.1-1.55c2.93-0.78,4.64-3.26,5.42-6.19C67.94,34.95,68,24,68,24S67.94,13.05,66.52,7.74z" fill="#212121" fill-opacity="0.85"></path>
+                  <path d="M 45,24 27,14 27,34" fill="#fff"></path>
+                </svg>
+              </span>
+            </button>
           </div>
 
           <div class="video-card-body">
@@ -240,7 +267,7 @@
       } else {
         card.classList.remove('is-active-card');
       }
-      const selectBtn = card.querySelector('.select-theater-btn');
+      const selectBtn = card.querySelector('.video-card-footer .select-theater-btn');
       if (selectBtn) {
         selectBtn.innerHTML = isCurrent ? '&#9658; Now in Theater' : 'Play in Main Stage';
       }
@@ -278,7 +305,7 @@
         if (theaterBtn) {
           const pid = theaterBtn.getAttribute('data-id');
           if (pid) {
-            renderTheater(pid);
+            renderTheater(pid, true);
             // Smoothly scroll to theater card
             const theaterCard = document.getElementById('theater-card');
             if (theaterCard) {

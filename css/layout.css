@@ -228,6 +228,119 @@
   font-weight: var(--font-weight-semibold);
 }
 
+/* Language Toggle Button (English / Urdu) */
+.nav-translate-item {
+  display: flex;
+  align-items: center;
+  padding: 0;
+}
+
+@media (min-width: 992px) {
+  .nav-translate-item {
+    padding: 0 0 0 var(--space-xs);
+  }
+}
+
+/* Mobile Dropdown Navigation Bar (sistani.org style) */
+.mobile-nav-bar {
+  display: block;
+  background-color: var(--color-bg);
+  border-top: 1px solid var(--color-border-light);
+  padding: 8px 0;
+}
+
+.mobile-nav-select {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary-dark);
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+  appearance: auto;
+}
+
+.mobile-nav-select:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+  border-color: var(--color-primary);
+}
+
+.nav-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0.75rem;
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary-dark);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.nav-lang-btn:hover,
+.nav-lang-btn:focus {
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+/* Prevent Google Translate top banner from shifting sticky header */
+body {
+  top: 0 !important;
+}
+
+.goog-te-banner-frame.skiptranslate,
+iframe.goog-te-banner-frame {
+  display: none !important;
+}
+
+/* Footer Language Switcher Bar */
+.footer-lang-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) 0;
+  margin-top: var(--space-lg);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.footer-lang-link {
+  background: none;
+  border: none;
+  padding: 0.25rem 0.5rem;
+  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.footer-lang-link:hover,
+.footer-lang-link:focus {
+  color: var(--color-accent-light);
+  text-decoration: underline;
+}
+
+.footer-lang-link.is-active {
+  color: #FFFFFF;
+  font-weight: var(--font-weight-bold);
+}
+
+.footer-lang-sep {
+  color: rgba(255, 255, 255, 0.3);
+  font-size: var(--font-size-sm);
+}
+
 /* Footer Architecture */
 .site-footer {
   background-color: var(--color-primary-dark);

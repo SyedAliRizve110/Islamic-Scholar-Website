@@ -802,20 +802,17 @@
 }
 
 .video-player-container {
-  position: relative;
   width: 100%;
-  padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
-  height: 0;
   background-color: #0d1117;
+  overflow: hidden;
 }
 
 .video-player-container iframe {
-  position: absolute;
-  top: 0;
-  left: 0;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
   border: 0;
+  display: block;
 }
 
 .video-theater-meta {
@@ -978,9 +975,9 @@
 .video-card-player-frame {
   position: relative;
   width: 100%;
-  padding-bottom: 56.25%;
-  height: 0;
+  aspect-ratio: 16 / 9;
   background-color: #111;
+  overflow: hidden;
 }
 
 .video-card-player-frame iframe {
@@ -990,6 +987,47 @@
   width: 100%;
   height: 100%;
   border: 0;
+}
+
+.video-thumb-btn {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: #111;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.video-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform var(--transition-fast), opacity var(--transition-fast);
+}
+
+.video-thumb-btn:hover .video-thumb-img {
+  transform: scale(1.03);
+  opacity: 0.9;
+}
+
+.video-play-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: transform var(--transition-fast);
+}
+
+.video-thumb-btn:hover .video-play-overlay {
+  transform: translate(-50%, -50%) scale(1.08);
 }
 
 .video-card-body {
