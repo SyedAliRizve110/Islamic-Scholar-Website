@@ -241,7 +241,7 @@
 
             <div class="video-card-footer">
               <button type="button" class="btn btn-sm btn-secondary select-theater-btn" data-id="${p.id}">
-                ${isCurrentlyActive ? '&#9658; Now in Theater' : 'Play in Main Stage'}
+                ${isCurrentlyActive ? '&#9658; Playing Now' : 'Play Now'}
               </button>
               <a href="${p.playlistUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline" style="font-size: var(--font-size-xs);">
                 YouTube &rarr;
@@ -269,7 +269,7 @@
       }
       const selectBtn = card.querySelector('.video-card-footer .select-theater-btn');
       if (selectBtn) {
-        selectBtn.innerHTML = isCurrent ? '&#9658; Now in Theater' : 'Play in Main Stage';
+        selectBtn.innerHTML = isCurrent ? '&#9658; Playing Now' : 'Play Now';
       }
     });
   }
