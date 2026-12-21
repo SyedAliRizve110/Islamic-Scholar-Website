@@ -19,12 +19,27 @@
   ];
 
   /**
+   * Normalize a page name (handles Vercel cleanUrls without .html and trailing slashes)
+   */
+  function normalizePage(name) {
+    return (name || '').toLowerCase().replace(/\.html$/, '');
+  }
+
+  /**
    * Determine the current page filename from window.location
    */
   function getCurrentPage() {
-    const path = window.location.pathname;
+    const path = window.location.pathname.replace(/\/+$/, '');
     const page = path.substring(path.lastIndexOf('/') + 1);
-    return page === '' ? 'index.html' : page;
+    const normalized = normalizePage(page);
+    return normalized === '' ? 'index' : normalized;
+  }
+
+  /**
+   * Check whether a NAV_ITEMS entry matches the current normalized page
+   */
+  function isNavMatch(item, currentPage) {
+    return item.match.some(m => normalizePage(m) === currentPage);
   }
 
   /**
@@ -37,7 +52,7 @@
     const currentPage = getCurrentPage();
 
     const navLinksHtml = NAV_ITEMS.map(item => {
-      const isActive = item.match.includes(currentPage);
+      const isActive = isNavMatch(item, currentPage);
       const activeClass = isActive ? ' active' : '';
       const ariaCurrent = isActive ? ' aria-current="page"' : '';
       return `
@@ -50,7 +65,7 @@
     }).join('');
 
     const mobileOptionsHtml = NAV_ITEMS.map(item => {
-      const isSelected = item.match.includes(currentPage) ? ' selected' : '';
+      const isSelected = isNavMatch(item, currentPage) ? ' selected' : '';
       return `<option value="${item.href}"${isSelected}>${item.label}</option>`;
     }).join('');
 
